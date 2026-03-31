@@ -26,13 +26,19 @@ engine = pyttsx3.init()
 engine.setProperty('rate', 170) # Set speaking speed slightly faster than default
 
 def speak(text):
-    """Prints and speaks the text out loud."""
+    """Prints and speaks the text out loud cleanly."""
     print(f"\n🤖 Assistant: {text}")
-    engine.say(text)
-    engine.runAndWait()
+    
+    # We initialize a fresh engine EVERY time it speaks to prevent freezing
+    local_engine = pyttsx3.init()
+    local_engine.setProperty('rate', 170)
+    
+    local_engine.say(text)
+    local_engine.runAndWait()
+    local_engine.stop() # Force it to release the audio driver
 
 # 3. Setup Microphone & Speech Recognition
-recognizer = sr.Recognizer()
+recognizer = sr.Recognizer()    
 
 speak("System is online. I am listening.")
 
