@@ -2,10 +2,11 @@
 
 An end-to-end, real-time voice assistant pipeline that captures live microphone audio, transcribes it to text, processes logical responses via a local Large Language Model (LLM), and synthesizes the output back into human speech. 
 
-This project demonstrates proficiency in streaming data pipelines, hardware interfacing, and local AI orchestration.
+This upgraded version includes **Conversational Memory**, allowing the assistant to retain context across multiple interactions within a single session, solving the standard "stateless" limitation of base LLM APIs.
 
 ## ✨ Key Features
 
+* **Conversational Context (Memory):** Implements a short-term memory bank to retain chat history, allowing for multi-turn conversations, contextual follow-up questions, and natural dialogue flow.
 * **Real-Time Speech-to-Text (STT):** Utilizes the `SpeechRecognition` library to capture and transcribe ambient microphone audio on the fly.
 * **Local LLM Inference:** Routes transcribed text to a locally hosted GGUF model (via LM Studio) for ultra-fast, privacy-first reasoning.
 * **Dynamic Audio Synthesis:** Bypasses OS-level audio constraints by dynamically generating and playing MP3 buffers using Google TTS and Pygame.
@@ -17,6 +18,7 @@ This project demonstrates proficiency in streaming data pipelines, hardware inte
 * **Inference Engine:** LM Studio (Localhost API), OpenAI Python Client
 * **Text-to-Speech (TTS):** `gTTS` (Google Cloud Voice)
 * **Audio Playback:** `pygame.mixer`
+* **Memory Architecture:** Volatile Short-Term RAM (Python Lists)
 * **Language:** Python 3.10+
 
 ## 🚀 Setup & Installation
@@ -39,6 +41,7 @@ Execute the main script. Ensure your volume is up and your microphone is unmuted
 ## 💻 Architecture Flow
 
 1. **Listen:** The script calibrates to ambient noise and listens for a voice phrase.
-2. **Transcribe:** Audio is converted to a text string.
-3. **Think:** Text is sent to the local LLM with strict formatting guardrails.
-4. **Speak:** The LLM's text response is converted to an MP3 and played back through the system speakers while pausing the listening loop.
+2. **Transcribe:** Audio is converted to a plain text string.
+3. **Contextualize:** The user's transcribed text is appended to the global `memory_bank` array.
+4. **Think:** The *entire* memory bank is sent to the local LLM to generate a context-aware response.
+5. **Speak:** The LLM's text response is appended to the memory bank for future context, converted to an MP3, and played back through the system speakers while pausing the listening loop.
