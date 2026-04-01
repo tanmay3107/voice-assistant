@@ -10,17 +10,29 @@ print("🧠 Booting up Real-Time Voice Assistant (Cloud Voice Edition)...")
 # 1. Connect to Local Brain (LM Studio)
 client = OpenAI(base_url="http://localhost:1234/v1", api_key="lm-studio")
 
+memory_bank = [
+    {"role": "system", "content": "You are a highly intelligent AI. Keep answers under 2 sentences."}
+]
+
 def think(prompt):
-    """Sends text to your local LLM with strict professional guardrails."""
+    global memory_bank
+    
+    # 1. Add the user's new question to memory
+    memory_bank.append({"role": "user", "content": prompt})
+    
+    # 2. Send the ENTIRE memory bank to the LLM
     response = client.chat.completions.create(
         model="local-model",
-        messages=[
-            {"role": "system", "content": "You are JARVIS, a highly advanced, professional, and intelligent AI. You must be polite, factual, and helpful. If asked for a joke, tell a short, clean, standard dad joke. Keep all answers under 2 sentences."},
-            {"role": "user", "content": prompt}
-        ],
-        temperature=0.3 # Lowered to stop the wild hallucinations!
+        messages=memory_bank,
+        temperature=0.3
     )
-    return response.choices[0].message.content
+    
+    answer = response.choices[0].message.content
+    
+    # 3. Add the AI's answer to the memory bank so it remembers it for next time!
+    memory_bank.append({"role": "assistant", "content": answer})
+    
+    return answer
 
 # 2. Setup Robust Audio Engine (gTTS + Pygame)
 pygame.mixer.init()
