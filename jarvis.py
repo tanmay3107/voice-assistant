@@ -11,16 +11,19 @@ print("🧠 Booting up Real-Time Voice Assistant (Cloud Voice Edition)...")
 client = OpenAI(base_url="http://localhost:1234/v1", api_key="lm-studio")
 
 memory_bank = [
-    {"role": "system", "content": "You are a highly intelligent AI. Keep answers under 2 sentences."}
+    {"role": "system", "content": "You are JARVIS, a helpful, conversational voice assistant. Never use 'Q:' or 'A:' in your responses. Speak naturally in plain text. Keep answers under 2 sentences."}
 ]
 
 def think(prompt):
     global memory_bank
     
-    # 1. Add the user's new question to memory
+    # 1. Add the user's new question
     memory_bank.append({"role": "user", "content": prompt})
     
-    # 2. Send the ENTIRE memory bank to the LLM
+    # -> ADD THIS LINE TO DEBUG <-
+    print(f"\n🧠 [DEBUG] Sending this memory to the AI: {memory_bank}\n")
+    
+    # 2. Send the ENTIRE memory bank
     response = client.chat.completions.create(
         model="local-model",
         messages=memory_bank,
